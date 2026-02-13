@@ -1,0 +1,318 @@
+# 🎯 Distributed Face Tracking Servo System
+
+A real-time distributed robotics system that detects human face movement using computer vision and controls a servo motor through MQTT messaging, with live monitoring via a web dashboard.
+
+---
+
+## 📌 Overview
+
+This project implements a distributed architecture combining:
+
+- 🎥 Computer Vision (OpenCV)
+- 🌐 MQTT Messaging Protocol
+- 🔌 ESP8266 Embedded System (MicroPython)
+- 🖥 Real-time Web Dashboard (WebSocket)
+- ⚙️ Servo Motor Actuation
+
+The system detects the horizontal position of a face and rotates a servo motor accordingly.
+
+---
+
+## 🏗 System Architecture
+
+```
+PC (Vision Node) ───── MQTT ─────► VPS (Broker + Backend)
+        │                                  │
+        │                                  │
+        └──────────── MQTT ───────────────► ESP8266 (Servo)
+                                           │
+                                           └──► Web Dashboard (WebSocket)
+```
+
+### Components
+
+1. **PC Vision Node**
+   - Detects face using OpenCV
+   - Publishes movement messages via MQTT
+
+2. **ESP8266 Controller**
+   - Subscribes to movement topics
+   - Controls servo motor rotation
+
+3. **Backend API**
+   - Bridges MQTT to WebSocket
+   - Enables real-time browser updates
+
+4. **Web Dashboard**
+   - Displays connection status
+   - Shows movement logs
+   - Visualizes face tracking state
+
+---
+
+## ⚙️ Technologies Used
+
+- Python 3.8+
+- OpenCV
+- MQTT (Mosquitto)
+- Node.js
+- WebSockets
+- MicroPython
+- ESP8266 (NodeMCU)
+- HTML/CSS/JavaScript
+
+---
+
+## 📋 System Requirements
+
+### PC Vision Node
+- Python 3.8+
+- Webcam
+- pip
+- Internet connection
+
+### ESP8266
+- NodeMCU ESP8266
+- MicroPython firmware
+- SG90 servo motor
+- 5V external power (recommended)
+
+### Server
+- Node.js 16+
+- Mosquitto MQTT broker
+- VPS or public IP
+
+---
+
+## 🚀 Installation Guide
+
+---
+
+### 1️⃣ Setup PC Vision Node
+
+```bash
+cd pc-vision
+
+python -m venv venv
+venv\Scripts\activate   # Windows
+# or
+source venv/bin/activate  # Linux/Mac
+
+pip install -r requirements.txt
+```
+
+Edit `vision_node.py`:
+
+- Set your `TEAM_ID`
+- Set your `MQTT_BROKER` IP address
+
+Run:
+
+```bash
+python vision_node.py
+```
+
+---
+
+### 2️⃣ Setup ESP8266
+
+#### 🔌 Hardware Wiring
+
+| ESP8266 Pin | Servo |
+|------------|-------|
+| 5V         | VCC   |
+| GND        | GND   |
+| D2 (GPIO4) | Signal|
+
+---
+
+#### 📤 Upload MicroPython Code
+
+Install uploader:
+
+```bash
+pip install adafruit-ampy
+```
+
+Edit `main.py`:
+- Insert WiFi SSID & password
+- Set TEAM_ID
+- Set MQTT broker address
+
+Upload:
+
+```bash
+ampy --port COM3 put main.py
+```
+
+Monitor serial:
+
+```bash
+screen COM3 115200
+```
+
+---
+
+### 3️⃣ Setup Backend Server
+
+Install Mosquitto:
+
+```bash
+sudo apt install mosquitto mosquitto-clients
+sudo systemctl enable mosquitto
+sudo systemctl start mosquitto
+```
+
+Run backend:
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+---
+
+### 4️⃣ Run Web Dashboard
+
+Edit `dashboard.html`:
+
+```javascript
+const TEAM_ID = "team01";
+```
+
+Serve locally:
+
+```bash
+cd web-dashboard
+python -m http.server 8000
+```
+
+Open in browser:
+
+```
+http://localhost:8000/dashboard.html
+```
+
+---
+
+## 🔑 MQTT Topic Structure
+
+```
+vision/<TEAM_ID>/movement
+vision/<TEAM_ID>/heartbeat
+iot/status/<DEVICE_ID>
+```
+
+Example:
+
+```
+vision/team01/movement
+```
+
+---
+
+## 📦 Movement Message Format
+
+```json
+{
+  "status": "MOVE_LEFT",
+  "confidence": 0.88,
+  "timestamp": 1730000000,
+  "face_position": {
+    "x": 310,
+    "y": 240
+  }
+}
+```
+
+### Status Values
+
+- MOVE_LEFT
+- MOVE_RIGHT
+- CENTERED
+- NO_FACE
+
+---
+
+## 🧪 Testing Procedure
+
+### Step 1 – Start MQTT Broker  
+### Step 2 – Start Backend  
+### Step 3 – Power ESP8266  
+### Step 4 – Run Vision Node  
+### Step 5 – Open Dashboard  
+
+Move your face left/right and verify:
+
+- Dashboard updates in real-time
+- Servo rotates physically
+- Console logs show MQTT messages
+
+---
+
+## ⚡ Performance Features
+
+- Configurable publish interval
+- MQTT QoS level 1
+- Servo smoothing to prevent jitter
+- Real-time WebSocket streaming
+
+---
+
+## 📈 Future Improvements
+
+- Mount camera on servo (closed-loop control)
+- Implement PID controller
+- Add vertical axis servo (2D tracking)
+- Improve latency optimization
+- Add authentication to MQTT broker
+
+---
+
+## 🎓 Learning Outcomes
+
+This project demonstrates:
+
+- Distributed Systems Architecture
+- IoT Communication (MQTT)
+- Edge Computing
+- Embedded Systems Programming
+- Real-time Data Streaming
+- Robotics Actuation
+- WebSocket Integration
+
+---
+
+## 👩‍💻 Team Members
+
+- TUYISHIME Christian – Vision & Hardware Integration
+- NTARE KAYITARE Prince – Backend & Deployment
+- BAGABO Bonny – Dashboard & Documentation
+
+---
+
+## 📜 License
+
+MIT License – Free for educational use.
+
+---
+
+## 🙌 Acknowledgments
+
+Special thanks to:
+
+- Rwanda Coding Academy
+- OpenCV Community
+- MQTT Open-Source Contributors
+- Embedded Systems Mentors
+
+---
+
+## 📌 Version
+
+**Version:** 1.0  
+**Last Updated:** February 2026
+
+---
+
